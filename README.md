@@ -1,84 +1,86 @@
 # Nailsmith
 
-Saisissez votre parcours une seule fois, puis forgez un CV A4 ciblé pour chaque offre, en français ou en anglais.
+Enter your background once, then forge a targeted A4 resume for each job offer, in French or English. The interface is in French.
 
-- **Inventaire** : la base de données maître, seul endroit où l'on édite le contenu.
-- **Atelier de Forge** : choix du template et de la langue, offre ciblée, cases à cocher, aperçu en direct et export PDF.
+![The Forge workshop: template, language and offer settings on the left, live A4 resume preview on the right](docs/screenshot.png)
 
-## Démarrer
+- **Inventory** (*Inventaire*): the master database, and the only place where content is edited.
+- **Forge workshop** (*Atelier de Forge*): pick a template and a language, target an offer, tick what to include, preview live and export to PDF.
 
-Node.js 22.13 ou plus récent.
+## Getting started
+
+Requires Node.js 22.13 or later.
 
 ```bash
 npm install && npm --prefix server install
-npm run dev:all    # front http://localhost:5173 + API http://localhost:3002 (macOS, Linux)
-npm run dev        # front seul
-npm test           # tests unitaires du front
+npm run dev:all    # frontend http://localhost:5173 + API http://localhost:3002 (macOS, Linux)
+npm run dev        # frontend only
+npm test           # frontend unit tests
 npm run typecheck  # tsc --noEmit
-npm run build      # typecheck + build de production dans dist/
+npm run build      # typecheck + production build in dist/
 ```
 
-Pour un PDF fidèle, laissez les marges sur « Par défaut » dans la boîte d'impression et décochez les en-têtes et pieds de page si votre navigateur les ajoute.
+For a faithful PDF, leave the margins on "Default" in the print dialog, and untick headers and footers if your browser adds them.
 
 ## Backend (`server/`)
 
-Hono, SQLite natif (`node:sqlite`) et Zod. Le serveur importe directement les contrats de `src/schemas/` et le moteur local de `src/api/` : rien n'est dupliqué.
+Hono, native SQLite (`node:sqlite`) and Zod. The server imports the contracts from `src/schemas/` and the local engine from `src/api/` directly: nothing is duplicated.
 
 ```bash
 cd server
-cp .env.example .env    # facultatif : clés Gemini et Groq
-npm run dev             # compile puis démarre ; à relancer après une modification
-npm run dev -- --seed   # idem, avec les données de démonstration si la base est vide
+cp .env.example .env    # optional: Gemini and Groq keys
+npm run dev             # bundles then starts; run again after a change
+npm run dev -- --seed   # same, with the demo data if the database is empty
 npm test
 npm run build && npm start
 ```
 
-- **Inventaire** : `server/data/nailsmith.db`. La base démarre vide et répond `404` jusqu'au premier « Enregistrer ». C'est voulu : le front adopte tout inventaire renvoyé par le serveur, donc un remplissage automatique effacerait celui du navigateur. `--seed` a cet effet : exportez d'abord votre inventaire si vous y tenez.
-- **Forge** : Gemini (`gemini-3.5-flash-lite`), puis Groq (`openai/gpt-oss-120b`) en cas d'erreur ou après 15 s, puis mots-clés et dictionnaire. Une réponse mal formée est redemandée une fois. Sans clé, seul le dernier moteur sert.
-- **Anti-hallucination** : le prompt impose l'Inventaire comme seule source. Le serveur écarte ensuite toute phrase contenant un chiffre absent de l'original, ou une technologie citée par l'offre mais absente de l'Inventaire. Ce filtre ne voit pas tout : relisez le CV avant de l'envoyer.
-- **Confidentialité** : avec une clé, l'offre et le contenu du CV (sans nom, coordonnées ni photo) partent chez Google ou Groq.
-- **Accès** : écoute sur `127.0.0.1` uniquement, sans authentification. CORS limité à `http://localhost:5173`, donc `npm run preview` (port 4173) ne peut pas l'appeler. Corps limité à 256 Ko, 30 forges par tranche de 5 minutes.
+- **Inventory**: `server/data/nailsmith.db`. The database starts empty and answers `404` until the first save (*Enregistrer*). This is deliberate: the frontend adopts any inventory the server returns, so seeding automatically would erase the one in the browser. `--seed` has that effect: export your inventory first if you care about it.
+- **Forge**: Gemini (`gemini-3.5-flash-lite`), then Groq (`openai/gpt-oss-120b`) on error or after 15 s, then keywords and dictionary. A malformed answer is requested once more. Without a key, only the last engine is used.
+- **Anti-hallucination**: the prompt makes the Inventory the only source. The server then discards any sentence containing a number missing from the original, or a technology mentioned by the offer but missing from the Inventory. This filter does not catch everything: proofread the resume before sending it.
+- **Privacy**: with a key, the offer and the resume content (without name, contact details or photo) are sent to Google or Groq.
+- **Access**: listens on `127.0.0.1` only, without authentication. CORS is limited to `http://localhost:5173`, so `npm run preview` (port 4173) cannot call it. Bodies are limited to 256 KB, and forges to 30 per 5 minutes.
 
-## Mode autonome ou serveur
+## Standalone or server mode
 
-| | `VITE_API_URL` vide | `VITE_API_URL` défini |
+| | `VITE_API_URL` empty | `VITE_API_URL` set |
 |---|---|---|
-| Inventaire | `localStorage` | `localStorage` + `GET/PUT /api/inventory` |
-| Sélection | mots-clés de l'offre comparés à l'Inventaire | `POST /api/forge` |
-| Traduction | dictionnaire intégré | `POST /api/forge` |
+| Inventory | `localStorage` | `localStorage` + `GET/PUT /api/inventory` |
+| Selection | offer keywords matched against the Inventory | `POST /api/forge` |
+| Translation | built-in dictionary | `POST /api/forge` |
 
-Copiez `.env.example` vers `.env` pour configurer l'URL (`npm run dev:all` utilise `http://localhost:3002` par défaut). Tout ce qui commence par `VITE_` est public : n'y mettez jamais de secret.
+Copy `.env.example` to `.env` to configure the URL (`npm run dev:all` defaults to `http://localhost:3002`). Everything prefixed with `VITE_` is public: never put a secret there.
 
-**Limite du mode autonome :** le dictionnaire couvre les titres de sections courants, les périodes, les langues et les données de démonstration. Vos propres phrases ne sont pas traduites : l'Atelier les liste et les laisse dans leur langue d'origine. Pour ajouter des paires, voir `src/api/translate.ts`.
+**Standalone mode limit:** the dictionary covers common section titles, periods, languages and the demo data. Your own sentences are not translated: the workshop lists them and leaves them in their original language. To add pairs, see `src/api/translate.ts`.
 
 ## Endpoints
 
-Les contrats font foi dans `src/schemas/`. Toute réponse non conforme est rejetée. Le serveur doit revalider ce qu'il reçoit.
+The contracts in `src/schemas/` are authoritative. Any response that does not match is rejected. The server must revalidate what it receives.
 
 ### `GET /api/inventory`
 
-`200` avec l'inventaire, ou `404` s'il n'existe pas encore. Délai maximal : 10 s.
+`200` with the inventory, or `404` if there is none yet. Timeout: 10 s.
 
 ```jsonc
 {
   "personal": {
-    "fullName": "Alexandre Martin", // requis
+    "fullName": "Alexandre Martin", // required
     "headline": "", "email": "", "phone": "", "location": "",
-    "github": "",    // "" ou URL http(s) sur github.com
-    "portfolio": "", // "" ou URL http(s)
-    "photo": ""      // "" ou data:image/(jpeg|png|webp);base64,… (300 000 caractères max)
+    "github": "",    // "" or an http(s) URL on github.com
+    "portfolio": "", // "" or an http(s) URL
+    "photo": ""      // "" or data:image/(jpeg|png|webp);base64,… (300,000 characters max)
   },
   "sections": [
     {
-      "id": "experience", // identifiants uniques dans tout l'inventaire
+      "id": "experience", // ids are unique across the whole inventory
       "kind": "experience", // profile | experience | skills | education | languages
       "title": "Expériences & Projets",
       "items": [
         {
           "id": "sly",
-          "title": "Sly — Veilleur d'opportunités", // projet, compétence, langue ou paragraphe de profil
+          "title": "Sly — Veilleur d'opportunités", // project, skill, language or profile paragraph
           "subtitle": "", "period": "Octobre - Décembre 2024", "location": "", "stack": "TypeScript, Hono",
-          "level": 3, // 1 à 5, utilisé par les langues
+          "level": 3, // 1 to 5, used by languages
           "bullets": [{ "id": "sly-1", "text": "Agrégateur d'offres d'emploi" }]
         }
       ]
@@ -87,57 +89,66 @@ Les contrats font foi dans `src/schemas/`. Toute réponse non conforme est rejet
 }
 ```
 
-Tous les champs sont obligatoires (chaîne vide si absents) et les clés inconnues sont refusées.
+Every field is required (empty string if absent) and unknown keys are refused.
 
 ### `PUT /api/inventory`
 
-Même corps que ci-dessus. Répond `200` avec l'inventaire enregistré. La dernière écriture l'emporte. Si l'envoi échoue, les données restent dans le navigateur et sont renvoyées au prochain chargement.
+Same body as above. Answers `200` with the saved inventory. The last write wins. If the request fails, the data stays in the browser and is sent again on the next load.
 
 ### `POST /api/forge`
 
-Délai maximal : 60 s. Le nom, l'email, le téléphone, les liens et la photo ne sont jamais envoyés.
+Timeout: 60 s. The name, email, phone, links and photo are never sent.
 
 ```jsonc
-// Requête
+// Request
 {
   "headline": "Développeur Fullstack",
   "location": "Antananarivo",
-  "sections": [/* comme dans l'inventaire */],
+  "sections": [/* as in the inventory */],
   "language": "en", // "fr" | "en"
-  "offer": { "title": "Backend developer", "description": "…" }, // null : traduire seulement
-  "selectedIds": ["sly", "sly-1"] // éléments et points cochés ; vide quand offer est null
+  "offer": { "title": "Backend developer", "description": "…" }, // null: translate only
+  "selectedIds": ["sly", "sly-1"] // ticked items and bullets; empty when offer is null
 }
-// Réponse 200
+// 200 response
 {
-  "selectedIds": ["sly", "sly-1"], // éléments ET points à garder ; ignoré quand offer est null
-  "translations": { "Agrégateur d'offres d'emploi": "Aggregates job offers" }, // texte exact de l'inventaire → texte cible
-  "pitch": "I build…" // accroche courte, pas encore affichée par le front ; vide quand offer est null
+  "selectedIds": ["sly", "sly-1"], // items AND bullets to keep; ignored when offer is null
+  "translations": { "Agrégateur d'offres d'emploi": "Aggregates job offers" }, // exact inventory text → target text
+  "pitch": "I build…" // short pitch, not displayed by the frontend yet; empty when offer is null
 }
 ```
 
-`translations` doit couvrir tous les textes, même non cochés : l'utilisateur peut les cocher ensuite sans nouvel appel.
+`translations` must cover every text, even unticked ones: the user can tick them later without a new call.
 
-Sans IA, les textes absents du dictionnaire manquent dans `translations` et l'Atelier les signale.
+Without AI, texts missing from the dictionary are absent from `translations` and the workshop flags them.
 
-Les erreurs répondent `{ "error": "message" }` : `400` corps invalide, `403` origine ou hôte refusé, `413` corps trop lourd, `429` trop de forges.
+Errors answer `{ "error": "message" }`: `400` invalid body, `403` origin or host refused, `413` body too large, `429` too many forges.
 
-## Sécurité
+## Security
 
-- Liens limités à `http:` et `https:`, aucun `dangerouslySetInnerHTML`, liens externes en `noopener noreferrer`.
-- Données relues depuis `localStorage`, un fichier ou l'API toujours validées par Zod.
-- CSP stricte dans `index.html`, assouplie uniquement par le serveur de dev pour Fast Refresh.
-- **À faire au déploiement :** `X-Content-Type-Options: nosniff` et `X-Frame-Options: DENY` ne sont posés que par les serveurs Vite (`dev`, `preview`). Configurez-les aussi chez votre hébergeur : une balise `<meta>` ne peut pas les remplacer.
+- Links limited to `http:` and `https:`, no `dangerouslySetInnerHTML`, external links use `noopener noreferrer`.
+- Data read back from `localStorage`, a file or the API is always validated by Zod.
+- Strict CSP in `index.html`, relaxed only by the dev server for Fast Refresh.
+- **To do when deploying:** `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY` are only set by the Vite servers (`dev`, `preview`). Configure them at your host too: a `<meta>` tag cannot replace them.
 
 ## Structure
 
 ```
-src/schemas/     contrats Zod et types
-src/store/       stores Zustand, données de démonstration, synchronisation
-src/api/         client HTTP, moteur local, traduction
-src/templates/   4 templates A4, styles d'impression, construction du CV
-src/pages/       Inventaire et Atelier de Forge
-src/components/  composants d'interface
-server/src/db/       SQLite : inventaire
-server/src/forge/    prompt, fournisseurs d'IA, contrôle des faits
-server/src/security/ limitation de débit
+src/schemas/     Zod contracts and types
+src/store/       Zustand stores, demo data, synchronization
+src/api/         HTTP client, local engine, translation
+src/templates/   4 A4 templates, print styles, resume building
+src/pages/       Inventory and Forge workshop
+src/components/  interface components
+server/src/db/       SQLite: inventory
+server/src/forge/    prompt, AI providers, fact checking
+server/src/security/ rate limiting
 ```
+
+## Part of the Hallownest Toolset
+
+This project is part of a personal suite of focused developer and productivity tools inspired by characters from *Hollow Knight*:
+
+- **[Sentinel](https://github.com/ItokianaRAKT/sentinel)** *(Hornet Sentinel)* — Semantic pre-commit guard and context recap CLI for Git repositories.
+- **[Sly](https://github.com/ItokianaRAKT/sly)** *(The Great Nailsage)* — Daily opportunity hunter and AI-filtered tracker for remote jobs, internships, and grants.
+- **Nailsmith** *(The Nailsmith)* — Bilingual tailored resume builder that selects your best projects and exports crisp A4 PDFs.
+- **Cornifer** *(The Cartographer)* — Read-only codebase cartographer with orthogonal dependency graphs and synchronized file tree inspection.
