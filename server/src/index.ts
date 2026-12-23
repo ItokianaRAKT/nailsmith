@@ -14,7 +14,7 @@ const db = openDb(join(dataDir, 'nailsmith.db'))
 // Opt-in: the frontend adopts whatever the server holds, so an automatic seed would erase a resume kept in the browser.
 if (process.argv.includes('--seed') && !db.getInventory()) db.saveInventory(seedInventory)
 
-const app = createApp({ db })
+const app = createApp({ db, slyPath: join(serverDir, '../../sly/server/data/sly.db') })
 
 // Local interface only: the API has no authentication.
 serve({ fetch: app.fetch, hostname: '127.0.0.1', port: Number(process.env.PORT || 3002) }, ({ port }) =>

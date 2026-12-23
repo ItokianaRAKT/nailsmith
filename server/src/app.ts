@@ -7,6 +7,7 @@ import { secureHeaders } from 'hono/secure-headers'
 import type { z } from 'zod'
 import { inventorySchema } from '../../src/schemas/nailsmith.schema'
 import type { Db } from './db/db'
+import { readSlyOpportunities } from './db/sly'
 
 const WEB_ORIGIN = 'http://localhost:5173'
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1'])
@@ -25,9 +26,9 @@ async function readBody<T>(c: Context, schema: z.ZodType<T>): Promise<T> {
   throw new HTTPException(400, { message: `${issue?.path.join('.') || 'corps'} : ${issue?.message}` })
 }
 
-type Deps = { db: Db }
+type Deps = { db: Db; slyPath: string }
 
-export function createApp({ db }: Deps) {
+export function createApp({ db, slyPath }: Deps) {
   const app = new Hono()
 
   // The API is read from another origin (the frontend): CORS decides who may, not this header.
@@ -61,6 +62,8 @@ export function createApp({ db }: Deps) {
     db.saveInventory(inventory)
     return c.json(inventory)
   })
+
+  app.get('/api/sly-opportunities', (c) => c.json(readSlyOpportunities(slyPath)))
 
   return app
 }
