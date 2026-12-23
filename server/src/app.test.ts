@@ -1,28 +1,13 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { expect, it } from 'vitest'
 import { forgeContent } from '../../src/schemas/forge.schema'
 import { seedInventory } from '../../src/store/seed'
 import { createApp } from './app'
 import { openDb } from './db/db'
 
 const origin = 'http://localhost:5173'
-let dir: string
-let slyPath: string
-
-beforeEach(() => {
-  dir = mkdtempSync(join(tmpdir(), 'nailsmith-'))
-  slyPath = join(dir, 'sly.db')
-})
-afterEach(() => {
-  rmSync(dir, { recursive: true })
-  vi.restoreAllMocks()
-})
 
 function setup() {
-  const app = createApp({ db: openDb(':memory:'), slyPath, providers: [] })
+  const app = createApp({ db: openDb(':memory:'), providers: [] })
   return (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) =>
     app.request(path, {
       method,
@@ -64,37 +49,6 @@ it('only opens up to the local frontend', async () => {
   const other = await call('GET', '/api/inventory', undefined, { origin: 'https://evil.example' })
   expect(other.headers.get('access-control-allow-origin')).not.toBe('https://evil.example')
   expect((await call('GET', 'http://evil.example/api/inventory')).status).toBe(403)
-})
-
-it('reads Sly offers without touching its database', async () => {
-  const call = setup()
-  const read = async () => (await call('GET', '/api/sly-opportunities')).json()
-  expect(await read()).toEqual({ available: false, items: [] })
-
-  const sly = new DatabaseSync(slyPath)
-  sly.exec(`CREATE TABLE opportunities (id TEXT, title TEXT, organization TEXT, location TEXT, published_at TEXT,
-    details TEXT, score INTEGER, reasons TEXT, url TEXT, ignored INTEGER)`)
-  const insert = sly.prepare(`INSERT INTO opportunities VALUES (?, ?, 'Zephyr', 'Lyon', '2026-12-01', '["CDI"]', ?, '[]', ?, ?)`)
-  insert.run('low', 'Dev Go', 40, 'javascript:alert(1)', 0)
-  insert.run('high', 'Dev TypeScript', 90, 'https://jobs.example/1', 0)
-  insert.run('hidden', 'Dev PHP', 99, 'https://jobs.example/2', 1)
-  sly.close()
-  const before = readFileSync(slyPath)
-
-  expect(await read()).toMatchObject({
-    available: true,
-    items: [
-      { id: 'high', url: 'https://jobs.example/1', description: 'Zephyr\nLyon\nCDI' },
-      { id: 'low', url: '' },
-    ],
-  })
-  expect(readFileSync(slyPath).equals(before)).toBe(true)
-})
-
-it('treats an unexpected Sly database as unavailable', async () => {
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-  new DatabaseSync(slyPath).close()
-  expect(await (await setup()('GET', '/api/sly-opportunities')).json()).toEqual({ available: false, items: [] })
 })
 
 it('validates and rate-limits forge requests', async () => {

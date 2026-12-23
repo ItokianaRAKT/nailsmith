@@ -119,22 +119,6 @@ Délai maximal : 60 s. Le nom, l'email, le téléphone, les liens et la photo ne
 
 Sans IA, les textes absents du dictionnaire manquent dans `translations` et l'Atelier les signale.
 
-### `GET /api/sly-opportunities`
-
-Offres non ignorées de [Sly](../sly), les mieux notées d'abord (100 max), lues en lecture seule dans `../sly/server/data/sly.db`. Le front ne l'utilise pas encore : `title` et `description` correspondent aux champs de l'offre ciblée. Sly ne conserve pas le texte complet des annonces, `description` se limite donc à l'organisation, au lieu, aux détails et aux raisons du score.
-
-```jsonc
-{
-  "available": true, // false, avec items vide, si Sly est absent ou illisible
-  "items": [{
-    "id": "…", "title": "Full-Stack Developer", "organization": "…", "location": "Worldwide",
-    "publishedAt": "2026-11-29T15:56:57.000Z", "details": ["contract"], "score": 64, "reasons": ["…"],
-    "url": "https://…", // "" si le lien n'est pas http(s)
-    "description": "…"
-  }]
-}
-```
-
 Les erreurs répondent `{ "error": "message" }` : `400` corps invalide, `403` origine ou hôte refusé, `413` corps trop lourd, `429` trop de forges.
 
 ## Sécurité
@@ -153,7 +137,7 @@ src/api/         client HTTP, moteur local, traduction
 src/templates/   4 templates A4, styles d'impression, construction du CV
 src/pages/       Inventaire et Atelier de Forge
 src/components/  composants d'interface
-server/src/db/       SQLite : inventaire et lecture de Sly
+server/src/db/       SQLite : inventaire
 server/src/forge/    prompt, fournisseurs d'IA, contrôle des faits
 server/src/security/ limitation de débit
 ```

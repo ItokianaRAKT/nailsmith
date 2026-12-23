@@ -18,7 +18,7 @@ if (process.argv.includes('--seed') && !db.getInventory()) db.saveInventory(seed
 const providers = providersFromEnv(process.env)
 console.log(`Forge engine: ${[...providers.map((p) => p.name), 'keywords'].join(', then ')}`)
 
-const app = createApp({ db, slyPath: join(serverDir, '../../sly/server/data/sly.db'), providers })
+const app = createApp({ db, providers })
 
 // Local interface only: the API has no authentication.
 serve({ fetch: app.fetch, hostname: '127.0.0.1', port: Number(process.env.PORT || 3002) }, ({ port }) =>
