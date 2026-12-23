@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { forgeContent } from '../../src/schemas/forge.schema'
 import { seedInventory } from '../../src/store/seed'
 import { createApp } from './app'
 import { openDb } from './db/db'
@@ -21,7 +22,7 @@ afterEach(() => {
 })
 
 function setup() {
-  const app = createApp({ db: openDb(':memory:'), slyPath })
+  const app = createApp({ db: openDb(':memory:'), slyPath, providers: [] })
   return (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) =>
     app.request(path, {
       method,
@@ -94,4 +95,18 @@ it('treats an unexpected Sly database as unavailable', async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   new DatabaseSync(slyPath).close()
   expect(await (await setup()('GET', '/api/sly-opportunities')).json()).toEqual({ available: false, items: [] })
+})
+
+it('validates and rate-limits forge requests', async () => {
+  const call = setup()
+  const request = { ...forgeContent(seedInventory), language: 'fr', offer: null, selectedIds: [] }
+  expect((await call('POST', '/api/forge', request)).status).toBe(200)
+  expect((await call('POST', '/api/forge', { ...request, language: 'de' })).status).toBe(400)
+  expect((await call('POST', '/api/forge', { ...request, email: 'a@b.fr' })).status).toBe(400)
+  // What another website can send without a CORS preflight.
+  const foreign = { origin: 'https://evil.example', 'content-type': 'text/plain' }
+  expect((await call('POST', '/api/forge', request, foreign)).status).toBe(403)
+
+  const statuses = await Promise.all(Array.from({ length: 30 }, async () => (await call('POST', '/api/forge', request)).status))
+  expect(statuses.filter((status) => status === 429)).toHaveLength(3)
 })
