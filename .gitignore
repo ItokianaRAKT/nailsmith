@@ -4,3 +4,5 @@ dist
 .env.*
 !.env.example
 *.log
+# Third-party design references: local only
+docs/references
