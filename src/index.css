@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-canvas: #f4f6f9;
+  --color-line: #cbd5e1;
+  --color-ink: #0b0f19;
+  --color-muted: #475569;
+  --color-cobalt: #0369a1;
+  --color-cyan: #0284c7;
+  --color-danger: #b91c1c;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink text-sm antialiased;
+  }
+  button:not(:disabled),
+  label:has(input[type='checkbox'], input[type='radio']) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-lg border border-line bg-white p-4 shadow-xs;
+  }
+  .field {
+    @apply w-full rounded-md border border-line bg-white px-3 py-2 text-ink placeholder:text-slate-500 aria-invalid:border-danger;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 font-medium transition-colors hover:border-cyan hover:text-cobalt disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-cobalt bg-cobalt text-white hover:border-cyan hover:bg-cyan hover:text-white;
+  }
+  .btn-icon {
+    @apply inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-slate-100 hover:text-danger;
+  }
+}
