@@ -1,0 +1,406 @@
+/* A4 sheets. Physical units only, so the preview and the PDF are identical. */
+.cv {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  background: #fff;
+  overflow-wrap: anywhere;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+/* Page background layer: repeated on every printed page (see the print rules below). */
+.cv::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.cv h1,
+.cv h2,
+.cv h3 {
+  font-weight: 700;
+}
+.cv h2 {
+  break-after: avoid;
+}
+.cv-item {
+  break-inside: avoid;
+}
+.cv-photo {
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.cv-contacts {
+  display: flex;
+  flex-wrap: wrap;
+}
+.cv-contacts li {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+}
+.cv-contacts svg {
+  flex: none;
+  width: 4mm;
+  height: 4mm;
+}
+.cv-bullets li,
+.cv-grid li {
+  position: relative;
+  padding-left: 3.4mm;
+}
+.cv-bullets li::before,
+.cv-grid li::before {
+  content: '•';
+  position: absolute;
+  left: 0.3mm;
+}
+.cv-languages li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cv-dots {
+  display: flex;
+  gap: 1.6mm;
+}
+.cv-dots i {
+  width: 2.2mm;
+  height: 2.2mm;
+  border-radius: 50%;
+  background: var(--dot-off);
+}
+.cv-dots .on {
+  background: var(--dot-on);
+}
+
+/* 1. Sobre ATS: grey banner, centered section bars, dates on the left */
+.cv-sobre {
+  --dot-on: #4a4a4a;
+  --dot-off: #e3e3e3;
+  padding-bottom: 12mm;
+  font: 10pt/1.28 'Zilla Slab', serif;
+  color: #3f3f3f;
+}
+.cv-sobre header {
+  display: flex;
+  align-items: center;
+  gap: 7.6mm;
+  min-height: 56mm;
+  padding: 8mm 18.3mm;
+  background: #e4e5e2;
+}
+.cv-sobre .cv-photo {
+  width: 34.3mm;
+  height: 34.3mm;
+}
+.cv-sobre h1 {
+  font-size: 19pt;
+  line-height: 1.2;
+}
+.cv-sobre .cv-headline {
+  margin: 1mm 0 3mm;
+  font-size: 12.5pt;
+}
+.cv-sobre .cv-contacts {
+  gap: 2.8mm 5mm;
+}
+.cv-sobre section {
+  margin: 6.6mm 18.3mm 0;
+}
+.cv-sobre h2 {
+  margin-bottom: 3.4mm;
+  padding: 0.7mm;
+  background: #f2f2f2;
+  font-size: 11.5pt;
+  letter-spacing: 0.02em;
+  text-align: center;
+}
+.cv-sobre .cv-item {
+  display: grid;
+  grid-template-columns: 37mm 1fr;
+  gap: 3mm;
+}
+.cv-sobre .cv-item + .cv-item {
+  margin-top: 3.4mm;
+}
+.cv-sobre .cv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.6mm 4mm;
+}
+.cv-sobre .cv-languages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.6mm 7mm;
+}
+
+/* 2. Moderne 2 colonnes: navy sidebar */
+.cv-colonnes {
+  display: grid;
+  grid-template-columns: 92.7mm 1fr;
+  font: 10pt/1.36 'Zilla Slab', serif;
+  color: #2f2f2f;
+}
+.cv-colonnes::before {
+  right: auto;
+  width: 92.7mm;
+  background: #1f3544;
+}
+.cv-colonnes aside {
+  --dot-on: #d1bdb7;
+  --dot-off: #374654;
+  padding: 7mm 14.5mm 10mm 17.5mm;
+  color: #fff;
+}
+.cv-colonnes > div {
+  padding: 8.4mm 16.5mm 10mm 14.6mm;
+}
+.cv-colonnes h1 {
+  font-size: 22pt;
+  line-height: 1.15;
+}
+.cv-colonnes .cv-headline {
+  margin-top: 2mm;
+  font-size: 15pt;
+  line-height: 1.22;
+}
+.cv-colonnes .cv-photo {
+  width: 34.7mm;
+  height: 34.7mm;
+  margin-top: 4.5mm;
+}
+.cv-colonnes .cv-contacts {
+  flex-direction: column;
+  gap: 2.2mm;
+  margin-top: 4.5mm;
+}
+.cv-colonnes .cv-contacts li {
+  gap: 2.6mm;
+}
+.cv-colonnes section + section,
+.cv-colonnes aside section {
+  margin-top: 10mm;
+}
+.cv-colonnes h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4mm;
+  margin-bottom: 3.6mm;
+  padding: 0.9mm;
+  border-radius: 0.5mm;
+  background: #eee;
+  font-size: 12pt;
+  text-transform: uppercase;
+}
+.cv-colonnes aside h2 {
+  background: #2d414f;
+}
+.cv-colonnes h2 svg {
+  width: 4.4mm;
+  height: 4.4mm;
+}
+.cv-colonnes .cv-paragraph {
+  text-align: justify;
+}
+.cv-colonnes .cv-item + .cv-item {
+  margin-top: 5mm;
+}
+.cv-colonnes .cv-grid li + li {
+  margin-top: 2.4mm;
+}
+.cv-colonnes .cv-languages li + li {
+  margin-top: 2.8mm;
+}
+
+/* 3. Éditorial: blue banner, underlined headings, dates on the right */
+.cv-editorial {
+  padding-bottom: 12mm;
+  font: 11pt/1.3 'Crimson Text', serif;
+  color: #1a1a1a;
+}
+.cv-editorial header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8mm;
+  min-height: 51mm;
+  padding: 7mm 18.5mm 7mm 19.5mm;
+  background: #0b4368;
+  color: #fff;
+}
+.cv-editorial .cv-photo {
+  width: 35mm;
+  height: 35mm;
+}
+.cv-editorial h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 4mm;
+  margin-bottom: 3mm;
+  font-size: 23pt;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+.cv-editorial .cv-headline {
+  font-size: 16pt;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.cv-editorial .cv-contacts {
+  gap: 3.4mm 5.6mm;
+}
+.cv-editorial section {
+  margin: 8mm 18.5mm 0 19.5mm;
+}
+.cv-editorial h2 {
+  width: fit-content;
+  margin-bottom: 3mm;
+  padding-bottom: 0.8mm;
+  border-bottom: 0.8mm solid #0b4368;
+  color: #0b4368;
+  font-size: 12pt;
+  letter-spacing: 0.03em;
+}
+.cv-editorial .cv-item {
+  display: grid;
+  grid-template-columns: 1fr 42mm;
+  gap: 3mm;
+}
+.cv-editorial .cv-item > :last-child {
+  text-align: right;
+}
+.cv-editorial .cv-item + .cv-item {
+  margin-top: 4.2mm;
+}
+.cv-editorial .cv-subtitle {
+  font-style: italic;
+}
+.cv-editorial .cv-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2.6mm 4mm;
+}
+
+/* 4. Élégant: blush page, burgundy accents, centered header */
+.cv-elegant {
+  --dot-on: #a01351;
+  --dot-off: #f0d6df;
+  padding: 8mm 19.6mm 12mm 20.4mm;
+  font: 10.5pt/1.38 'Alegreya', serif;
+  color: #2f2a2c;
+}
+.cv-elegant,
+.cv-elegant::before {
+  background: #fffaf9;
+}
+.cv-elegant header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.cv-elegant .cv-photo {
+  width: 26.5mm;
+  height: 26.5mm;
+  margin-bottom: 2mm;
+}
+.cv-elegant h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 3mm;
+  color: #a01351;
+  font-size: 20pt;
+  line-height: 1.25;
+}
+.cv-elegant .cv-headline {
+  font-size: 14pt;
+  font-style: italic;
+  font-weight: 400;
+}
+.cv-elegant .cv-contacts {
+  justify-content: center;
+  gap: 1.5mm 4.5mm;
+  margin-top: 3mm;
+}
+.cv-elegant .cv-contacts svg {
+  color: #a01351;
+}
+.cv-elegant section {
+  margin-top: 8mm;
+}
+.cv-elegant h2 {
+  margin-bottom: 3.6mm;
+  padding: 0.6mm;
+  background: #f9e7ed;
+  color: #a01351;
+  font-size: 12pt;
+  text-align: center;
+}
+.cv-elegant .cv-paragraph {
+  text-align: justify;
+}
+.cv-elegant .cv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 5mm;
+}
+.cv-elegant .cv-row p {
+  flex: none;
+  max-width: 50%;
+  white-space: pre-wrap;
+}
+.cv-elegant .cv-subtitle {
+  font-style: italic;
+}
+.cv-elegant .cv-item + .cv-item {
+  margin-top: 4.6mm;
+}
+/* Short skills flow on a line; full sentences each take their own, as in the reference. */
+.cv-elegant .cv-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5mm 7mm;
+}
+.cv-elegant .cv-grid li {
+  padding: 0;
+}
+.cv-elegant .cv-grid li::before {
+  content: none;
+}
+.cv-elegant .cv-languages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3mm 7mm;
+}
+
+.print-sheet {
+  display: none;
+}
+
+/* shortcut: no top margin on page 2+, the UI asks for a single page; add one if multi-page resumes become a goal. */
+@page {
+  size: 210mm 297mm;
+  margin: 0;
+}
+@media print {
+  html,
+  body {
+    margin: 0;
+    background: #fff;
+  }
+  .print-sheet {
+    display: block;
+  }
+  .print-sheet .cv::before {
+    position: fixed;
+  }
+}
