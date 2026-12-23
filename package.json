@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:all": "npm --prefix server run dev & VITE_API_URL=${VITE_API_URL:-http://localhost:3002} vite --port 5173 --strictPort; kill $!",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --dir src",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
