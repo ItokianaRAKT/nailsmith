@@ -11,7 +11,7 @@ const PAGES: [Page, string][] = [
 /** `children` is the page's single main action. */
 export function Header({ page, children }: { page: Page; children: ReactNode }) {
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-white print:hidden">
+    <header className="sticky top-0 z-10 border-b md:h-(--header-height) border-line bg-white">
       <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-2.5 md:grid-cols-[1fr_auto_1fr]">
         <span className="flex items-center gap-2 text-lg font-bold tracking-tight">
           <Anvil size={24} aria-hidden /> NAILSMITH
