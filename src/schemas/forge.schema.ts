@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { inventorySchema } from './nailsmith.schema'
+import { personalSchema, sectionSchema, type Inventory } from './nailsmith.schema'
 
 export const languageSchema = z.enum(['fr', 'en'])
 export type Language = z.infer<typeof languageSchema>
@@ -12,16 +12,24 @@ export const offerSchema = z
   .refine((offer) => offer.title || offer.description, "Renseignez le titre du poste ou la description de l'offre")
 export type Offer = z.infer<typeof offerSchema>
 
-/** Body of `POST /api/forge`. */
+/** Body of `POST /api/forge`. Name, contact details and photo are never sent to the AI. */
 export const forgeRequestSchema = z.strictObject({
-  inventory: inventorySchema,
+  headline: personalSchema.shape.headline,
+  location: personalSchema.shape.location,
+  sections: z.array(sectionSchema),
   language: languageSchema,
-  /** null: keep the current selection and only translate. */
+  /** null: translate only; the returned selection is ignored. */
   offer: offerSchema.nullable(),
   /** Item and bullet ids currently ticked. */
   selectedIds: z.array(z.string()),
 })
 export type ForgeRequest = z.infer<typeof forgeRequestSchema>
+
+export const forgeContent = ({ personal, sections }: Inventory) => ({
+  headline: personal.headline,
+  location: personal.location,
+  sections,
+})
 
 export const forgeResponseSchema = z.object({
   /** Item and bullet ids to show on the resume. */
