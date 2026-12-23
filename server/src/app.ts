@@ -8,7 +8,6 @@ import type { z } from 'zod'
 import { forgeRequestSchema } from '../../src/schemas/forge.schema'
 import { inventorySchema } from '../../src/schemas/nailsmith.schema'
 import type { Db } from './db/db'
-import { readSlyOpportunities } from './db/sly'
 import { forge, forgeResultSchema } from './forge/forge'
 import type { Provider } from './forge/providers'
 import { rateLimit } from './security/rate-limit'
@@ -30,9 +29,9 @@ async function readBody<T>(c: Context, schema: z.ZodType<T>): Promise<T> {
   throw new HTTPException(400, { message: `${issue?.path.join('.') || 'corps'} : ${issue?.message}` })
 }
 
-type Deps = { db: Db; slyPath: string; providers: Provider[] }
+type Deps = { db: Db; providers: Provider[] }
 
-export function createApp({ db, slyPath, providers }: Deps) {
+export function createApp({ db, providers }: Deps) {
   const app = new Hono()
 
   // The API is read from another origin (the frontend): CORS decides who may, not this header.
@@ -71,8 +70,6 @@ export function createApp({ db, slyPath, providers }: Deps) {
     const request = await readBody(c, forgeRequestSchema)
     return c.json(forgeResultSchema.parse(await forge(request, providers, c.req.raw.signal)))
   })
-
-  app.get('/api/sly-opportunities', (c) => c.json(readSlyOpportunities(slyPath)))
 
   return app
 }

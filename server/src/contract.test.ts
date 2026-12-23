@@ -9,7 +9,7 @@ import { createApp } from './app'
 import { openDb } from './db/db'
 
 it('the frontend client accepts every response', async () => {
-  const app = createApp({ db: openDb(':memory:'), slyPath: '/nonexistent', providers: [] })
+  const app = createApp({ db: openDb(':memory:'), providers: [] })
   const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 })
   await new Promise((resolve) => server.once('listening', resolve))
   const api = createApi(`http://127.0.0.1:${(server.address() as AddressInfo).port}`)
