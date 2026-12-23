@@ -24,7 +24,8 @@ interface ForgeState {
   setLanguage: (language: Language) => void
   setOffer: (offer: Partial<ForgeState['offer']>) => void
   toggle: (id: string) => void
-  applyForge: (response: ForgeResponse) => void
+  applyForge: (response: ForgeResponse, language: Language) => void
+  applyTranslations: (response: ForgeResponse) => void
 }
 
 export const useForge = create<ForgeState>()(
@@ -42,13 +43,15 @@ export const useForge = create<ForgeState>()(
         set(({ excludedIds }) => ({
           excludedIds: excludedIds.includes(id) ? excludedIds.filter((x) => x !== id) : [...excludedIds, id],
         })),
-      applyForge: ({ selectedIds, translations }) => {
+      applyForge: ({ selectedIds, translations }, language) => {
         const selected = new Set(selectedIds)
-        set({
-          translations,
+        set((s) => ({
+          // The language may have changed while the server was answering.
+          translations: s.language === language ? translations : s.translations,
           excludedIds: allIds(useInventory.getState().inventory).filter((id) => !selected.has(id)),
-        })
+        }))
       },
+      applyTranslations: ({ translations }) => set({ translations }),
     }),
     {
       name: 'nailsmith:forge',
@@ -60,3 +63,8 @@ export const useForge = create<ForgeState>()(
     },
   ),
 )
+
+// Translations are keyed by source text: edited texts need a fresh request.
+useInventory.subscribe((state, previous) => {
+  if (state.inventory !== previous.inventory) useForge.setState({ translations: {} })
+})

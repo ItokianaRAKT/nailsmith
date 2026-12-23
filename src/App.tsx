@@ -5,6 +5,7 @@ import { InventoryPage } from './pages/InventoryPage'
 import { inventoryErrors } from './schemas/nailsmith.schema'
 import { useForge } from './store/forge.store'
 import { useInventory } from './store/inventory.store'
+import { syncInventory } from './store/sync'
 import { TEMPLATES } from './templates'
 import { buildCv } from './templates/build-cv'
 
@@ -22,6 +23,14 @@ function exportPdf(fullName: string) {
 }
 
 export function App() {
+  const [syncError, setSyncError] = useState('')
+  const sync = () =>
+    syncInventory().then(
+      () => setSyncError(''),
+      (error: Error) => setSyncError(error.message),
+    )
+  useEffect(() => void sync(), [])
+
   const page: Page = useSyncExternalStore(subscribeToHash, () => location.hash) === '#inventaire' ? 'inventaire' : 'atelier'
   const { inventory, draft, save } = useInventory()
   const [showErrors, setShowErrors] = useState(false)
@@ -43,12 +52,18 @@ export function App() {
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
 
+  const saveDraft = () => {
+    const saved = save()
+    setShowErrors(!saved)
+    if (saved) void sync()
+  }
+
   return (
     <>
       <div className="print:hidden">
         <Header page={page}>
           {page === 'inventaire' ? (
-            <button type="button" className="btn btn-primary" disabled={!dirty} onClick={() => setShowErrors(!save())}>
+            <button type="button" className="btn btn-primary" disabled={!dirty} onClick={saveDraft}>
               Enregistrer<span className="max-sm:sr-only"> les modifications</span>
             </button>
           ) : (
@@ -57,6 +72,14 @@ export function App() {
             </button>
           )}
         </Header>
+        {syncError && (
+          <p role="alert" className="border-b border-danger/30 bg-red-50 px-4 py-2 text-center text-danger">
+            {syncError}. Vos données restent enregistrées dans ce navigateur.{' '}
+            <button type="button" className="font-medium underline" onClick={() => void sync()}>
+              Réessayer
+            </button>
+          </p>
+        )}
         {errorCount > 0 && page === 'inventaire' && (
           <p role="alert" className="border-b border-danger/30 bg-red-50 px-4 py-2 text-center text-danger">
             Non enregistré : {errorCount} champ{errorCount > 1 ? 's' : ''} à corriger ci-dessous.

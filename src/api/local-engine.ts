@@ -1,5 +1,5 @@
 import type { ForgeRequest, ForgeResponse, Offer } from '../schemas/forge.schema'
-import type { Inventory, Item, Section } from '../schemas/nailsmith.schema'
+import type { Item, Section } from '../schemas/nailsmith.schema'
 import { translateText } from './translate'
 
 const STOPWORDS = new Set(
@@ -45,9 +45,9 @@ function selectBullets(item: Item, offer: Set<string>): string[] {
   return (matching.length >= MIN_BULLETS ? matching : item.bullets).map((bullet) => bullet.id)
 }
 
-function select(inventory: Inventory, offer: Offer): string[] {
+function select(sections: Section[], offer: Offer): string[] {
   const words = keywords(`${offer.title} ${offer.description}`)
-  return inventory.sections.flatMap((section) =>
+  return sections.flatMap((section) =>
     selectItems(section, words).flatMap((item) => [item.id, ...selectBullets(item, words)]),
   )
 }
@@ -56,6 +56,6 @@ function select(inventory: Inventory, offer: Offer): string[] {
  * Offline stand-in for `POST /api/forge`: keyword matching. Built-in translations
  * need no entry here, `buildCv` already falls back to them.
  */
-export function forgeLocally({ inventory, offer, selectedIds }: ForgeRequest): ForgeResponse {
-  return { selectedIds: offer ? select(inventory, offer) : selectedIds, translations: {} }
+export function forgeLocally({ sections, offer, selectedIds }: ForgeRequest): ForgeResponse {
+  return { selectedIds: offer ? select(sections, offer) : selectedIds, translations: {} }
 }
