@@ -6,3 +6,6 @@ dist
 *.log
 # Third-party design references: local only
 docs/references
+server/.env
+# Includes the SQLite -wal, -shm and -journal files
+server/data/*.db*
