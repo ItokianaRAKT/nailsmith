@@ -1,10 +1,13 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { api } from '../api/client'
 import { CvPreview } from '../components/CvPreview'
+import { FieldError } from '../components/Field'
 import { OfferForm } from '../components/OfferForm'
 import { SelectionChecklist } from '../components/SelectionChecklist'
 import { TemplatePicker } from '../components/TemplatePicker'
-import type { Language } from '../schemas/forge.schema'
+import { forgeContent, type Language } from '../schemas/forge.schema'
 import { useForge } from '../store/forge.store'
+import { useInventory } from '../store/inventory.store'
 import type { Cv } from '../templates/build-cv'
 
 const LANGUAGES: [Language, string][] = [
@@ -17,8 +20,26 @@ const VIEWS = [
 ] as const
 
 export function ForgePage({ cv, untranslated }: { cv: Cv; untranslated: string[] }) {
-  const { language, setLanguage } = useForge()
+  const { language, setLanguage, applyTranslations } = useForge()
+  const inventory = useInventory((s) => s.inventory)
+  const [translationError, setTranslationError] = useState('')
   const [view, setView] = useState<'settings' | 'preview'>('settings')
+
+  // Offline, buildCv translates on its own. With a server, ask it once per language and inventory.
+  useEffect(() => {
+    setTranslationError('')
+    if (!api.isRemote || Object.keys(useForge.getState().translations).length > 0) return
+    const controller = new AbortController()
+    api
+      .forge({ ...forgeContent(inventory), language, offer: null, selectedIds: [] }, controller.signal)
+      .then((response) => {
+        if (!controller.signal.aborted) applyTranslations(response)
+      })
+      .catch((error: Error) => {
+        if (!controller.signal.aborted) setTranslationError(`Traduction indisponible : ${error.message}`)
+      })
+    return () => controller.abort()
+  }, [language, inventory, applyTranslations])
 
   return (
     <main className="lg:grid lg:grid-cols-[minmax(0,41fr)_minmax(0,59fr)]">
@@ -61,6 +82,9 @@ export function ForgePage({ cv, untranslated }: { cv: Cv; untranslated: string[]
                 </label>
               ))}
             </div>
+          </div>
+          <div role="alert">
+            <FieldError message={translationError} />
           </div>
           {untranslated.length > 0 && (
             <details className="mt-2 text-xs text-muted">
