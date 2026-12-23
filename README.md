@@ -7,6 +7,15 @@ Enter your background once, then forge a targeted A4 resume for each job offer, 
 - **Inventory** (*Inventaire*): the master database, and the only place where content is edited.
 - **Forge workshop** (*Atelier de Forge*): pick a template and a language, target an offer, tick what to include, preview live and export to PDF.
 
+## Part of the Hallownest Toolset
+
+This project is part of a personal suite of focused developer and productivity tools inspired by characters from *Hollow Knight*:
+
+- **[Sentinel](https://github.com/ItokianaRAKT/sentinel)** *(Hornet Sentinel)* — Semantic pre-commit guard and context recap CLI for Git repositories.
+- **[Sly](https://github.com/ItokianaRAKT/sly)** *(The Great Nailsage)* — Daily opportunity hunter and AI-filtered tracker for remote jobs, internships, and grants.
+- **Nailsmith** *(The Nailsmith)* — Bilingual tailored resume builder that selects your best projects and exports crisp A4 PDFs.
+- **Cornifer** *(The Cartographer)* — Read-only codebase cartographer with orthogonal dependency graphs and synchronized file tree inspection.
+
 ## Getting started
 
 Requires Node.js 22.13 or later.
@@ -143,12 +152,3 @@ server/src/db/       SQLite: inventory
 server/src/forge/    prompt, AI providers, fact checking
 server/src/security/ rate limiting
 ```
-
-## Part of the Hallownest Toolset
-
-This project is part of a personal suite of focused developer and productivity tools inspired by characters from *Hollow Knight*:
-
-- **[Sentinel](https://github.com/ItokianaRAKT/sentinel)** *(Hornet Sentinel)* — Semantic pre-commit guard and context recap CLI for Git repositories.
-- **[Sly](https://github.com/ItokianaRAKT/sly)** *(The Great Nailsage)* — Daily opportunity hunter and AI-filtered tracker for remote jobs, internships, and grants.
-- **Nailsmith** *(The Nailsmith)* — Bilingual tailored resume builder that selects your best projects and exports crisp A4 PDFs.
-- **Cornifer** *(The Cartographer)* — Read-only codebase cartographer with orthogonal dependency graphs and synchronized file tree inspection.
